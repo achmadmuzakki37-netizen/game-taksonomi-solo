@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Interaktif Taksonomi SOLO — Bahasa Inggris SD</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #eef2ff 50%, #fdf4ff 100%);
+      min-height: 100vh;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-shake {
+      animation: shake 0.38s ease-in-out;
+    }
+    .animate-pop {
+      animation: popIn 0.25s ease-out forwards;
+    }
+    .level-step-btn {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .level-step-btn:hover {
+      transform: translateY(-2px);
+    }
+    .card-btn {
+      transition: all 0.18s ease;
+    }
+    .card-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-200 selection:text-indigo-900">
+  <div class="max-w-4xl mx-auto px-4 py-5 sm:py-8">
+    <!-- Header -->
+    <header class="bg-white/90 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 mb-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-200 shrink-0">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">Petualangan Taksonomi SOLO</h1>
+            <p class="text-xs sm:text-sm text-slate-500">Indikator Capaian Siswa SD • Bahasa Inggris</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm font-semibold" title="Skor Tertinggi Kuis">
+            <span>🏆</span>
+            <span>Terbaik: <span id="bestScoreDisplay">0</span></span>
+          </div>
+          <button id="soundToggleBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer" aria-label="Toggle suara">
+            <span id="soundIcon">🔊</span>
+            <span id="soundLabel" class="hidden sm:inline">Suara ON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100" aria-label="Mode Permainan">
+        <button id="tabExplore" type="button" data-mode="explore" class="nav-tab flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+          <span>📚</span>
+          <span>Peta Materi</span>
+        </button>
+        <button id="tabQuiz" type="button" data-mode="quiz" class="nav-tab flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+          <span>🎯</span>
+          <span>Tebak Level</span>
+        </button>
+        <button id="tabMatch" type="button" data-mode="match" class="nav-tab flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+          <span>🔗</span>
+          <span>Cocokkan</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+      <!-- MODE 1: EXPLORE / PETA MATERI -->
+      <section id="viewExplore" class="space-y-4">
+        <div class="bg-white/90 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Klik Tangga Level SOLO</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Pelajari 5 tingkatan berpikir siswa dari dasar hingga mahir sebelum bermain.</p>
+            </div>
+            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+              Level <span id="exploreStepNum">1</span> / 5
+            </span>
+          </div>
+
+          <!-- 5 Step Selector -->
+          <div id="exploreStepGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-6"></div>
+
+          <!-- Detail Card -->
+          <div id="exploreDetailCard" class="rounded-2xl border-2 p-5 sm:p-6 transition-all animate-pop"></div>
+
+          <!-- Prev / Next Navigation -->
+          <div class="flex items-center justify-between mt-5 pt-4 border-t border-slate-100">
+            <button id="explorePrevBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 text-sm font-semibold transition cursor-pointer">
+              ← Sebelumnya
+            </button>
+            <button id="goToQuizFromExploreBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+              Langsung Main Kuis 🎯
+            </button>
+            <button id="exploreNextBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 text-sm font-semibold transition cursor-pointer">
+              Berikutnya →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODE 2: QUIZ / TEBAK LEVEL -->
+      <section id="viewQuiz" class="hidden space-y-4">
+        <!-- Quiz Play Container -->
+        <div id="quizPlayArea" class="bg-white/90 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+          <!-- Status Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs sm:text-sm font-bold">
+                Soal <span id="quizIndexDisplay">1</span>/<span id="quizTotalDisplay">10</span>
+              </span>
+              <span id="quizStreakBadge" class="px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-xs sm:text-sm font-bold hidden">
+                🔥 Kombo <span id="quizStreakNum">0</span>x
+              </span>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-sm font-extrabold text-slate-800">
+                Skor: <span id="quizScoreDisplay" class="text-indigo-600">0</span>
+              </div>
+              <button id="quizRestartSmallBtn" type="button" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition cursor-pointer" title="Ulangi Kuis">
+                ↻ Ulang
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-5">
+            <div id="quizProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 rounded-full transition-all duration-300" style="width: 10%"></div>
+          </div>
+
+          <!-- Question Card -->
+          <div id="quizQuestionCard" class="rounded-2xl bg-gradient-to-br from-slate-50 to-indigo-50/60 border border-indigo-100 p-5 sm:p-6 mb-5">
+            <div class="flex items-center gap-2 mb-2.5">
+              <span id="quizCategoryTag" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-white text-indigo-700 border border-indigo-100 shadow-xs">
+                Bukti Belajar Siswa
+              </span>
+            </div>
+            <p id="quizPromptText" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed"></p>
+            <p id="quizHintText" class="text-xs sm:text-sm text-slate-500 mt-2 italic"></p>
+          </div>
+
+          <!-- 5 Level Choice Buttons -->
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Pilih Level SOLO yang Paling Tepat:</p>
+          <div id="quizOptionsGrid" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5"></div>
+
+          <!-- Feedback Box -->
+          <div id="quizFeedbackBox" class="hidden mt-5 rounded-2xl p-4 sm:p-5 border animate-pop">
+            <div class="flex items-start gap-3">
+              <div id="quizFeedbackIcon" class="text-2xl shrink-0"></div>
+              <div class="flex-1 min-w-0">
+                <h3 id="quizFeedbackTitle" class="font-extrabold text-sm sm:text-base"></h3>
+                <p id="quizFeedbackDesc" class="text-xs sm:text-sm mt-1 leading-relaxed"></p>
+              </div>
+            </div>
+            <div class="mt-4 flex justify-end">
+              <button id="quizNextBtn" type="button" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+                Soal Berikutnya →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quiz Result Container -->
+        <div id="quizResultArea" class="hidden bg-white/90 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200/80 p-6 sm:p-8 text-center animate-pop">
+          <div id="resultBadgeEmoji" class="text-6xl mb-3">🏆</div>
+          <h2 id="resultTitle" class="text-2xl font-extrabold text-slate-900">Luar Biasa!</h2>
+          <p id="resultSubtitle" class="text-sm text-slate-600 mt-1 max-w-md mx-auto"></p>
+
+          <div class="grid grid-cols-3 gap-3 max-w-md mx-auto my-6">
+            <div class="rounded-2xl bg-indigo-50 border border-indigo-100 p-3.5">
+              <div class="text-xs font-semibold text-indigo-600">Skor Akhir</div>
+              <div id="resultFinalScore" class="text-2xl font-extrabold text-indigo-900 mt-0.5">0</div>
+            </div>
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-100 p-3.5">
+              <div class="text-xs font-semibold text-emerald-600">Benar</div>
+              <div id="resultCorrectCount" class="text-2xl font-extrabold text-emerald-900 mt-0.5">0/10</div>
+            </div>
+            <div class="rounded-2xl bg-amber-50 border border-amber-100 p-3.5">
+              <div class="text-xs font-semibold text-amber-600">Kombo Maks</div>
+              <div id="resultMaxStreak" class="text-2xl font-extrabold text-amber-900 mt-0.5">0x</div>
+            </div>
+          </div>
+
+          <div id="resultReviewContainer" class="hidden text-left max-w-2xl mx-auto mb-6">
+            <h3 class="text-sm font-bold text-slate-700 mb-2.5">Catatan Review (Soal yang Perlu Diingat):</h3>
+            <div id="resultReviewList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="quizPlayAgainBtn" type="button" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-md shadow-indigo-200 transition cursor-pointer">
+              🔄 Main Kuis Lagi
+            </button>
+            <button id="quizToMatchBtn" type="button" class="px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold transition cursor-pointer">
+              🔗 Coba Game Cocokkan
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODE 3: MATCH-UP / COCOKKAN KARTU -->
+      <section id="viewMatch" class="hidden space-y-4">
+        <div class="bg-white/90 backdrop-blur-md rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Cocokkan Level SOLO</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Klik 1 kartu <strong>Level SOLO</strong> di kiri, lalu klik pasangannya di kanan.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
+                ⏱️ <span id="matchTimerDisplay">00:00</span>
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
+                ✅ <span id="matchSolvedDisplay">0</span>/5
+              </span>
+            </div>
+          </div>
+
+          <!-- Sub-mode selector -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <button id="matchSubFocusBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+                🧠 Fokus Berpikir
+              </button>
+              <button id="matchSubExampleBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer">
+                📝 Contoh Bukti Belajar
+              </button>
+            </div>
+            <button id="matchResetBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
+              ↻ Acak Ulang
+            </button>
+          </div>
+
+          <!-- Match Board -->
+          <div id="matchBoard" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">1. Pilih Level SOLO</div>
+              <div id="matchLeftCol" class="space-y-2.5"></div>
+            </div>
+            <div>
+              <div id="matchRightHeading" class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">2. Pilih Pasangan</div>
+              <div id="matchRightCol" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <!-- Match Toast / Status -->
+          <div id="matchFeedbackToast" class="mt-4 min-h-[2.25rem] flex items-center justify-center text-xs sm:text-sm font-semibold text-slate-500">
+            Pilih salah satu Level SOLO di kolom kiri untuk memulai.
+          </div>
+
+          <!-- Match Complete Banner -->
+          <div id="matchWinBanner" class="hidden mt-4 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 p-5 text-center animate-pop">
+            <div class="text-3xl mb-1">🎉</div>
+            <h3 class="text-lg font-extrabold text-emerald-900">Semua Pasangan Cocok!</h3>
+            <p id="matchWinStats" class="text-xs sm:text-sm text-emerald-700 mt-1"></p>
+            <div class="mt-4 flex flex-wrap justify-center gap-2.5">
+              <button id="matchPlayAgainBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                🔄 Main Lagi
+              </button>
+              <button id="matchSwitchSubBtn" type="button" class="px-4 py-2 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs sm:text-sm font-bold transition cursor-pointer">
+                Lanjut Babak Berikutnya →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // === DATA MATERI TAKSONOMI SOLO (Sesuai dokumen Ringkasan Indikator Capaian Siswa SD per Level) ===
+    const SOLO_LEVELS = [
+      {
+        id: 'prestructural',
+        order: 1,
+        name: 'Prestructural',
+        shortName: 'Prestructural',
+        badge: 'Level 1',
+        focus: 'Belum memahami tugas atau masih tercampur',
+        example: 'Menunjuk gambar secara acak atau diam saat ditanya "What do you eat for breakfast?"',
+        keywords: ['Belum paham', 'Acak / diam', 'Tercampur'],
+        tip: 'Siswa belum menangkap maksud pertanyaan atau menjawab tidak relevan dengan tugas.',
+        color: {
+          bg: 'bg-rose-50',
+          border: 'border-rose-300',
+          activeBg: 'bg-rose-600',
+          text: 'text-rose-800',
+          pill: 'bg-rose-100 text-rose-800',
+          ring: 'ring-rose-400',
+          hex: '#e11d48'
+        },
+        svg: `<svg viewBox="0 0 64 40" class="w-12 h-8 mx-auto" fill="none">
+          <circle cx="18" cy="24" r="4" stroke="currentColor" stroke-width="2.2" stroke-dasharray="2 2"/>
+          <circle cx="34" cy="14" r="4" stroke="currentColor" stroke-width="2.2" stroke-dasharray="2 2"/>
+          <path d="M44 26l6-6m0 6l-6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'unistructural',
+        order: 2,
+        name: 'Unistructural',
+        shortName: 'Unistructural',
+        badge: 'Level 2',
+        focus: 'Satu aspek atau satu detail relevan',
+        example: 'Menjawab "Rice" atau "Wash hands" dengan tepat pada satu pertanyaan/gambar',
+        keywords: ['Satu aspek', 'Satu detail tepat', 'Jawaban tunggal'],
+        tip: 'Siswa sudah paham tugasnya dan mampu menyebutkan 1 informasi relevan secara tepat.',
+        color: {
+          bg: 'bg-amber-50',
+          border: 'border-amber-300',
+          activeBg: 'bg-amber-500',
+          text: 'text-amber-800',
+          pill: 'bg-amber-100 text-amber-800',
+          ring: 'ring-amber-400',
+          hex: '#d97706'
+        },
+        svg: `<svg viewBox="0 0 64 40" class="w-12 h-8 mx-auto" fill="none">
+          <circle cx="32" cy="20" r="7" fill="currentColor"/>
+        </svg>`
+      },
+      {
+        id: 'multistructural',
+        order: 3,
+        name: 'Multistructural',
+        shortName: 'Multistructural',
+        badge: 'Level 3',
+        focus: 'Beberapa aspek relevan namun terpisah',
+        example: 'Menyebutkan 4 kebiasaan sehat secara berurutan tanpa menghubungkan makna antarbagian',
+        keywords: ['Beberapa aspek', 'Daftar terpisah', 'Belum terhubung'],
+        tip: 'Siswa bisa menyebut banyak hal benar (daftar), tetapi belum mengaitkan hubungan antarpoin.',
+        color: {
+          bg: 'bg-sky-50',
+          border: 'border-sky-300',
+          activeBg: 'bg-sky-600',
+          text: 'text-sky-800',
+          pill: 'bg-sky-100 text-sky-800',
+          ring: 'ring-sky-400',
+          hex: '#0284c7'
+        },
+        svg: `<svg viewBox="0 0 64 40" class="w-12 h-8 mx-auto" fill="none">
+          <circle cx="14" cy="20" r="5.5" fill="currentColor"/>
+          <circle cx="32" cy="20" r="5.5" fill="currentColor"/>
+          <circle cx="50" cy="20" r="5.5" fill="currentColor"/>
+        </svg>`
+      },
+      {
+        id: 'relational',
+        order: 4,
+        name: 'Relational',
+        shortName: 'Relational',
+        badge: 'Level 4',
+        focus: 'Mengintegrasikan beberapa bagian menjadi satu pola',
+        example: 'Mengelompokkan kebiasaan sehat dan menjelaskan hubungan sebab-akibat sederhana',
+        keywords: ['Satu pola', 'Mengelompokkan', 'Sebab-akibat'],
+        tip: 'Siswa menghubungkan beberapa ide menjadi kesatuan utuh, mengelompokkan, atau menjelaskan sebab-akibat.',
+        color: {
+          bg: 'bg-emerald-50',
+          border: 'border-emerald-300',
+          activeBg: 'bg-emerald-600',
+          text: 'text-emerald-800',
+          pill: 'bg-emerald-100 text-emerald-800',
+          ring: 'ring-emerald-400',
+          hex: '#059669'
+        },
+        svg: `<svg viewBox="0 0 64 40" class="w-12 h-8 mx-auto" fill="none">
+          <line x1="16" y1="26" x2="32" y2="12" stroke="currentColor" stroke-width="2.5"/>
+          <line x1="48" y1="26" x2="32" y2="12" stroke="currentColor" stroke-width="2.5"/>
+          <line x1="16" y1="26" x2="48" y2="26" stroke="currentColor" stroke-width="2.5"/>
+          <circle cx="32" cy="12" r="5" fill="currentColor"/>
+          <circle cx="16" cy="26" r="5" fill="currentColor"/>
+          <circle cx="48" cy="26" r="5" fill="currentColor"/>
+        </svg>`
+      },
+      {
+        id: 'extended',
+        order: 5,
+        name: 'Extended Abstract',
+        shortName: 'Extended Abstract',
+        badge: 'Level 5',
+        focus: 'Memperluas ide ke konteks atau skenario baru',
+        example: 'Membuat saran/aturan baru untuk teman atau kondisi berbeda dengan alasan logis',
+        keywords: ['Konteks baru', 'Saran / aturan baru', 'Alasan logis'],
+        tip: 'Siswa mampu menerapkan pemahaman ke situasi baru, membuat saran/aturan kreatif, dan memberi alasan logis.',
+        color: {
+          bg: 'bg-violet-50',
+          border: 'border-violet-300',
+          activeBg: 'bg-violet-600',
+          text: 'text-violet-800',
+          pill: 'bg-violet-100 text-violet-800',
+          ring: 'ring-violet-400',
+          hex: '#7c3aed'
+        },
+        svg: `<svg viewBox="0 0 64 40" class="w-12 h-8 mx-auto" fill="none">
+          <line x1="14" y1="28" x2="28" y2="16" stroke="currentColor" stroke-width="2.2"/>
+          <line x1="42" y1="28" x2="28" y2="16" stroke="currentColor" stroke-width="2.2"/>
+          <line x1="14" y1="28" x2="42" y2="28" stroke="currentColor" stroke-width="2.2"/>
+          <line x1="28" y1="16" x2="50" y2="9" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 2"/>
+          <circle cx="28" cy="16" r="4.5" fill="currentColor"/>
+          <circle cx="14" cy="28" r="4.5" fill="currentColor"/>
+          <circle cx="42" cy="28" r="4.5" fill="currentColor"/>
+          <path d="M52 4l1.5 3.5L57 9l-3.5 1.5L52 14l-1.5-3.5L47 9l3.5-1.5L52 4z" fill="currentColor"/>
+        </svg>`
+      }
+    ];
+
+    const QUIZ_BANK = [
+      {
+        id: 'q1',
+        category: 'Contoh Langsung Materi',
+        prompt: 'Saat guru bertanya "What do you eat for breakfast?", siswa hanya diam atau menunjuk gambar secara acak.',
+        hint: 'Perhatikan apakah siswa sudah memahami maksud pertanyaan.',
+        answer: 'prestructural',
+        explanation: 'Masuk Prestructural karena siswa belum memahami tugas atau responsnya masih tercampur/acak.'
+      },
+      {
+        id: 'q2',
+        category: 'Contoh Langsung Materi',
+        prompt: 'Siswa menjawab "Rice" atau "Wash hands" dengan tepat saat ditunjukkan satu gambar/pertanyaan.',
+        hint: 'Berapa banyak detail relevan yang berhasil disebutkan siswa?',
+        answer: 'unistructural',
+        explanation: 'Masuk Unistructural karena siswa menangkap satu aspek atau satu detail relevan dengan tepat.'
+      },
+      {
+        id: 'q3',
+        category: 'Contoh Langsung Materi',
+        prompt: 'Siswa menyebutkan 4 kebiasaan sehat secara berurutan ("Brush teeth, wash hands, drink water, sleep early") tanpa menghubungkan makna antarbagian.',
+        hint: 'Ada banyak poin benar, tapi apakah sudah saling dihubungkan?',
+        answer: 'multistructural',
+        explanation: 'Masuk Multistructural karena ada beberapa aspek relevan yang disebutkan, namun masih berdiri terpisah.'
+      },
+      {
+        id: 'q4',
+        category: 'Contoh Langsung Materi',
+        prompt: 'Siswa mengelompokkan kebiasaan sehat (makanan vs kebersihan) lalu menjelaskan hubungan sebab-akibat sederhana: "Wash hands before eating so we don\'t get sick."',
+        hint: 'Siswa sudah menyatukan beberapa bagian menjadi pola sebab-akibat.',
+        answer: 'relational',
+        explanation: 'Masuk Relational karena siswa mengintegrasikan beberapa bagian menjadi satu pola dan menjelaskan hubungan sebab-akibat.'
+      },
+      {
+        id: 'q5',
+        category: 'Contoh Langsung Materi',
+        prompt: 'Siswa membuat saran dan aturan baru dalam bahasa Inggris untuk teman yang sedang flu di sekolah, lengkap dengan alasan logisnya.',
+        hint: 'Siswa membawa idenya keluar ke skenario baru!',
+        answer: 'extended',
+        explanation: 'Masuk Extended Abstract karena siswa memperluas ide ke konteks/skenario baru dengan alasan logis.'
+      },
+      {
+        id: 'q6',
+        category: 'Fokus Berpikir',
+        prompt: 'Fokus berpikir siswa berada pada tahap: "Mengintegrasikan beberapa bagian menjadi satu pola."',
+        hint: 'Kata kuncinya: integrasi dan pola.',
+        answer: 'relational',
+        explanation: 'Relational berfokus mengintegrasikan beberapa bagian menjadi satu pola yang bermakna.'
+      },
+      {
+        id: 'q7',
+        category: 'Fokus Berpikir',
+        prompt: 'Fokus berpikir siswa berada pada tahap: "Beberapa aspek relevan namun terpisah."',
+        hint: 'Multi = banyak, tapi belum terhubung.',
+        answer: 'multistructural',
+        explanation: 'Multistructural berarti memahami beberapa aspek relevan namun masih terpisah-pisah.'
+      },
+      {
+        id: 'q8',
+        category: 'Skenario Kelas SD',
+        prompt: 'Saat diminta menyebutkan aktivitas pagi hari, siswa menjawab satu kata yang benar: "Shower!" sambil menunjuk gambar kamar mandi.',
+        hint: 'Hanya satu detail relevan yang dijawab tepat.',
+        answer: 'unistructural',
+        explanation: 'Unistructural ditandai dengan penguasaan satu aspek atau satu detail relevan dengan tepat.'
+      },
+      {
+        id: 'q9',
+        category: 'Skenario Kelas SD',
+        prompt: 'Saat ditanya "Do you like healthy food?", siswa malah menyebutkan warna bajunya ("Blue! Red!") karena bingung dengan pertanyaan.',
+        hint: 'Respons siswa belum nyambung dengan tugas.',
+        answer: 'prestructural',
+        explanation: 'Prestructural terjadi ketika siswa belum memahami tugas atau konsepnya masih tercampur.'
+      },
+      {
+        id: 'q10',
+        category: 'Skenario Kelas SD',
+        prompt: 'Setelah belajar topik Healthy Habits, siswa merancang poster "Healthy Picnic Rules" untuk kegiatan berkemah minggu depan dengan alasan mengapa tiap aturan penting.',
+        hint: 'Ide diterapkan ke situasi baru yang belum dibahas di buku.',
+        answer: 'extended',
+        explanation: 'Extended Abstract terlihat saat siswa memperluas pemahaman ke konteks/skenario baru (piknik/berkemah) secara logis.'
+      }
+    ];
+
+    // === SOUND SYNTHESIZER (Web Audio API) ===
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.05);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      } else if (type === 'correct') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now); // C5
+        osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+        osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc.start(now);
+        osc.stop(now + 0.32);
+      } else if (type === 'wrong') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(160, now + 0.22);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      } else if (type === 'win') {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = 'triangle';
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          o.frequency.setValueAtTime(freq, now + idx * 0.09);
+          g.gain.setValueAtTime(0.12, now + idx * 0.09);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.25);
+          o.start(now + idx * 0.09);
+          o.stop(now + idx * 0.09 + 0.25);
+        });
+      }
+    }
+
+    function launchConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 70,
+          spread: 65,
+          origin: { y: 0.65 }
+        });
+      }
+    }
+
+    // === STATE ===
+    const state = {
+      mode: 'explore', // 'explore' | 'quiz' | 'match'
+      exploreIdx: 0,
+      bestScore: 0,
+
+      // Quiz state
+      quizQuestions: [],
+      quizIdx: 0,
+      quizScore: 0,
+      quizCorrect: 0,
+      quizStreak: 0,
+      quizMaxStreak: 0,
+      quizAnswered: false,
+      quizMistakes: [],
+
+      // Match state
+      matchSubMode: 'focus', // 'focus' | 'example'
+      matchLeftOrder: [],
+      matchRightOrder: [],
+      matchSelectedLeft: null,
+      matchMatchedIds: new Set(),
+      matchMistakes: 0,
+      matchSeconds: 0,
+      matchTimerId: null
+    };
+
+    // Load Best Score safely
+    try {
+      const saved = localStorage.getItem('solo_game_best_score');
+      if (saved) state.bestScore = parseInt(saved, 10) || 0;
+    } catch (e) {
+      // Ignore storage errors in sandbox
+    }
+
+    function saveBestScore(score) {
+      if (score > state.bestScore) {
+        state.bestScore = score;
+        try {
+          localStorage.setItem('solo_game_best_score', String(score));
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+      document.getElementById('bestScoreDisplay').textContent = state.bestScore;
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // === NAVIGATION ===
+    function setMode(mode) {
+      state.mode = mode;
+      playTone('click');
+
+      document.getElementById('viewExplore').classList.toggle('hidden', mode !== 'explore');
+      document.getElementById('viewQuiz').classList.toggle('hidden', mode !== 'quiz');
+      document.getElementById('viewMatch').classList.toggle('hidden', mode !== 'match');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isActive = btn.dataset.mode === mode;
+        btn.className = isActive
+          ? 'nav-tab flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-indigo-600 text-white shadow-sm'
+          : 'nav-tab flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200';
+      });
+
+      if (mode === 'explore') {
+        renderExplore();
+      } else if (mode === 'quiz') {
+        if (state.quizQuestions.length === 0) {
+          startQuiz();
+        }
+      } else if (mode === 'match') {
+        if (state.matchLeftOrder.length === 0) {
+          startMatch(state.matchSubMode);
+        }
+      }
+    }
+
+    // === MODE 1: EXPLORE ===
+    function renderExplore() {
+      const grid = document.getElementById('exploreStepGrid');
+      const current = SOLO_LEVELS[state.exploreIdx];
+      document.getElementById('exploreStepNum').textContent = current.order;
+
+      grid.innerHTML = SOLO_LEVELS.map((lvl, idx) => {
+        const active = idx === state.exploreIdx;
+        return `
+          <button type="button" data-explore-idx="${idx}"
+            class="level-step-btn rounded-xl p-3 text-center border-2 cursor-pointer ${
+              active
+                ? `${lvl.color.bg} ${lvl.color.border} ${lvl.color.text} ring-2 ${lvl.color.ring} shadow-sm`
+                : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
+            }">
+            <div class="mb-1 ${active ? lvl.color.text : 'text-slate-400'}">${lvl.svg}</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider opacity-75">${lvl.badge}</div>
+            <div class="text-xs sm:text-sm font-extrabold leading-tight mt-0.5">${lvl.name}</div>
+          </button>
+        `;
+      }).join('');
+
+      const detailCard = document.getElementById('exploreDetailCard');
+      detailCard.className = `rounded-2xl border-2 p-5 sm:p-6 transition-all animate-pop ${current.color.bg} ${current.color.border}`;
+      detailCard.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-14 h-12 rounded-xl bg-white/90 border ${current.color.border} flex items-center justify-center ${current.color.text} shadow-xs">
+              ${current.svg}
+            </div>
+            <div>
+              <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${current.color.pill}">
+                ${current.badge}
+              </span>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">${current.name}</h3>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${current.keywords.map(k => `<span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/80 text-slate-700 border border-slate-200/80"># ${k}</span>`).join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div class="bg-white/90 rounded-xl p-4 border border-white shadow-xs">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">🧠 Fokus Berpikir</div>
+            <p class="text-sm sm:text-base font-bold text-slate-900 leading-snug">${current.focus}</p>
+          </div>
+          <div class="bg-white/90 rounded-xl p-4 border border-white shadow-xs">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">📝 Contoh Bukti Belajar (Bahasa Inggris SD)</div>
+            <p class="text-sm sm:text-base font-semibold text-slate-800 leading-snug">${current.example}</p>
+          </div>
+        </div>
+
+        <div class="mt-3.5 bg-white/70 rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-700 flex items-start gap-2">
+          <span class="text-base leading-none">💡</span>
+          <span><strong>Cara Cepat Mengingat:</strong> ${current.tip}</span>
+        </div>
+      `;
+
+      document.getElementById('explorePrevBtn').disabled = state.exploreIdx === 0;
+      document.getElementById('exploreNextBtn').disabled = state.exploreIdx === SOLO_LEVELS.length - 1;
+    }
+
+    // === MODE 2: QUIZ ===
+    function startQuiz() {
+      state.quizQuestions = shuffle(QUIZ_BANK);
+      state.quizIdx = 0;
+      state.quizScore = 0;
+      state.quizCorrect = 0;
+      state.quizStreak = 0;
+      state.quizMaxStreak = 0;
+      state.quizAnswered = false;
+      state.quizMistakes = [];
+
+      document.getElementById('quizPlayArea').classList.remove('hidden');
+      document.getElementById('quizResultArea').classList.add('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = state.quizQuestions[state.quizIdx];
+      const total = state.quizQuestions.length;
+      state.quizAnswered = false;
+
+      document.getElementById('quizIndexDisplay').textContent = state.quizIdx + 1;
+      document.getElementById('quizTotalDisplay').textContent = total;
+      document.getElementById('quizScoreDisplay').textContent = state.quizScore;
+      document.getElementById('quizProgressBar').style.width = `${((state.quizIdx + 1) / total) * 100}%`;
+
+      const streakBadge = document.getElementById('quizStreakBadge');
+      if (state.quizStreak >= 2) {
+        streakBadge.classList.remove('hidden');
+        document.getElementById('quizStreakNum').textContent = state.quizStreak;
+      } else {
+        streakBadge.classList.add('hidden');
+      }
+
+      document.getElementById('quizCategoryTag').textContent = q.category;
+      document.getElementById('quizPromptText').textContent = q.prompt;
+      document.getElementById('quizHintText').textContent = `Petunjuk: ${q.hint}`;
+
+      const feedbackBox = document.getElementById('quizFeedbackBox');
+      feedbackBox.classList.add('hidden');
+
+      const optionsGrid = document.getElementById('quizOptionsGrid');
+      optionsGrid.innerHTML = SOLO_LEVELS.map(lvl => `
+        <button type="button" data-quiz-choice="${lvl.id}"
+          class="card-btn rounded-xl p-3.5 text-left sm:text-center border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 cursor-pointer flex sm:flex-col items-center gap-3 sm:gap-1.5">
+          <div class="${lvl.color.text} shrink-0">${lvl.svg}</div>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${lvl.badge}</div>
+            <div class="text-sm font-extrabold text-slate-800 leading-tight">${lvl.name}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function handleQuizAnswer(chosenId) {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+
+      const q = state.quizQuestions[state.quizIdx];
+      const isCorrect = chosenId === q.answer;
+      const correctLvl = SOLO_LEVELS.find(l => l.id === q.answer);
+
+      if (isCorrect) {
+        state.quizCorrect += 1;
+        state.quizStreak += 1;
+        if (state.quizStreak > state.quizMaxStreak) state.quizMaxStreak = state.quizStreak;
+        const bonus = state.quizStreak >= 3 ? 5 : 0;
+        state.quizScore += 10 + bonus;
+        playTone('correct');
+      } else {
+        state.quizStreak = 0;
+        state.quizMistakes.push({
+          prompt: q.prompt,
+          correctName: correctLvl.name,
+          explanation: q.explanation
+        });
+        playTone('wrong');
+      }
+
+      document.getElementById('quizScoreDisplay').textContent = state.quizScore;
+      const streakBadge = document.getElementById('quizStreakBadge');
+      if (state.quizStreak >= 2) {
+        streakBadge.classList.remove('hidden');
+        document.getElementById('quizStreakNum').textContent = state.quizStreak;
+      } else {
+        streakBadge.classList.add('hidden');
+      }
+
+      // Style buttons
+      document.querySelectorAll('[data-quiz-choice]').forEach(btn => {
+        const id = btn.dataset.quizChoice;
+        btn.disabled = true;
+        btn.classList.remove('cursor-pointer', 'hover:border-indigo-400', 'hover:bg-indigo-50/40');
+        if (id === q.answer) {
+          btn.classList.remove('border-slate-200', 'bg-white');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'ring-2', 'ring-emerald-300');
+        } else if (id === chosenId && !isCorrect) {
+          btn.classList.remove('border-slate-200', 'bg-white');
+          btn.classList.add('border-rose-500', 'bg-rose-50', 'animate-shake');
+        } else {
+          btn.classList.add('opacity-45');
+        }
+      });
+
+      // Show feedback
+      const feedbackBox = document.getElementById('quizFeedbackBox');
+      feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+      if (isCorrect) {
+        feedbackBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+        document.getElementById('quizFeedbackIcon').textContent = '✅';
+        document.getElementById('quizFeedbackTitle').textContent =
+          state.quizStreak >= 3 ? `Tepat Sekali! (+15 poin kombo 🔥)` : 'Tepat Sekali! (+10 poin)';
+      } else {
+        feedbackBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+        document.getElementById('quizFeedbackIcon').textContent = '💡';
+        document.getElementById('quizFeedbackTitle').textContent = `Belum tepat — Jawaban yang benar: ${correctLvl.name}`;
+      }
+      document.getElementById('quizFeedbackDesc').textContent = q.explanation;
+
+      const nextBtn = document.getElementById('quizNextBtn');
+      nextBtn.textContent = state.quizIdx === state.quizQuestions.length - 1 ? 'Lihat Hasil Akhir 🏆' : 'Soal Berikutnya →';
+    }
+
+    function showQuizResult() {
+      document.getElementById('quizPlayArea').classList.add('hidden');
+      document.getElementById('quizResultArea').classList.remove('hidden');
+
+      saveBestScore(state.quizScore);
+      const total = state.quizQuestions.length;
+      const pct = Math.round((state.quizCorrect / total) * 100);
+
+      document.getElementById('resultFinalScore').textContent = state.quizScore;
+      document.getElementById('resultCorrectCount').textContent = `${state.quizCorrect}/${total}`;
+      document.getElementById('resultMaxStreak').textContent = `${state.quizMaxStreak}x`;
+
+      if (pct >= 80) {
+        document.getElementById('resultBadgeEmoji').textContent = '🏆';
+        document.getElementById('resultTitle').textContent = 'Master Taksonomi SOLO!';
+        document.getElementById('resultSubtitle').textContent = `Akurasi ${pct}%! Kamu sudah sangat paham membedakan 5 level capaian siswa Bahasa Inggris SD.`;
+        playTone('win');
+        launchConfetti();
+      } else if (pct >= 50) {
+        document.getElementById('resultBadgeEmoji').textContent = '⭐';
+        document.getElementById('resultTitle').textContent = 'Kerja Bagus!';
+        document.getElementById('resultSubtitle').textContent = `Akurasi ${pct}%. Sedikit latihan lagi supaya makin tajam membedakan tiap level SOLO.`;
+        playTone('correct');
+      } else {
+        document.getElementById('resultBadgeEmoji').textContent = '📚';
+        document.getElementById('resultTitle').textContent = 'Yuk Pelajari Lagi!';
+        document.getElementById('resultSubtitle').textContent = `Akurasi ${pct}%. Coba cek Peta Materi sebentar lalu main ulang agar skornya melesat!`;
+      }
+
+      const reviewWrap = document.getElementById('resultReviewContainer');
+      const reviewList = document.getElementById('resultReviewList');
+      if (state.quizMistakes.length > 0) {
+        reviewWrap.classList.remove('hidden');
+        reviewList.innerHTML = state.quizMistakes.map(m => `
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs sm:text-sm">
+            <div class="font-semibold text-slate-800">${m.prompt}</div>
+            <div class="mt-1 text-indigo-700 font-bold">Jawaban tepat: ${m.correctName}</div>
+            <div class="text-slate-600 text-xs mt-0.5">${m.explanation}</div>
+          </div>
+        `).join('');
+      } else {
+        reviewWrap.classList.add('hidden');
+      }
+    }
+
+    // === MODE 3: MATCH-UP ===
+    function stopMatchTimer() {
+      if (state.matchTimerId) {
+        clearInterval(state.matchTimerId);
+        state.matchTimerId = null;
+      }
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startMatch(subMode) {
+      stopMatchTimer();
+      state.matchSubMode = subMode;
+      state.matchLeftOrder = shuffle(SOLO_LEVELS);
+      state.matchRightOrder = shuffle(SOLO_LEVELS);
+      state.matchSelectedLeft = null;
+      state.matchMatchedIds = new Set();
+      state.matchMistakes = 0;
+      state.matchSeconds = 0;
+
+      document.getElementById('matchTimerDisplay').textContent = '00:00';
+      document.getElementById('matchSolvedDisplay').textContent = '0';
+      document.getElementById('matchWinBanner').classList.add('hidden');
+      document.getElementById('matchFeedbackToast').textContent = 'Pilih salah satu Level SOLO di kolom kiri untuk memulai.';
+      document.getElementById('matchFeedbackToast').className = 'mt-4 min-h-[2.25rem] flex items-center justify-center text-xs sm:text-sm font-semibold text-slate-500';
+
+      // Submode buttons styling
+      const focusBtn = document.getElementById('matchSubFocusBtn');
+      const exBtn = document.getElementById('matchSubExampleBtn');
+      if (subMode === 'focus') {
+        focusBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-indigo-600 text-white shadow-xs';
+        exBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200';
+        document.getElementById('matchRightHeading').textContent = '2. Pilih Fokus Berpikir yang Cocok';
+      } else {
+        exBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-indigo-600 text-white shadow-xs';
+        focusBtn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200';
+        document.getElementById('matchRightHeading').textContent = '2. Pilih Contoh Bukti Belajar yang Cocok';
+      }
+
+      state.matchTimerId = setInterval(() => {
+        state.matchSeconds += 1;
+        document.getElementById('matchTimerDisplay').textContent = formatTime(state.matchSeconds);
+      }, 1000);
+
+      renderMatchBoard();
+    }
+
+    function renderMatchBoard() {
+      const leftCol = document.getElementById('matchLeftCol');
+      const rightCol = document.getElementById('matchRightCol');
+
+      leftCol.innerHTML = state.matchLeftOrder.map(lvl => {
+        const matched = state.matchMatchedIds.has(lvl.id);
+        const selected = state.matchSelectedLeft === lvl.id;
+        return `
+          <button type="button" data-match-left="${lvl.id}" ${matched ? 'disabled' : ''}
+            class="card-btn w-full rounded-xl p-3.5 text-left border-2 flex items-center justify-between gap-3 ${
+              matched
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-800 opacity-65 cursor-default'
+                : selected
+                  ? 'bg-indigo-600 border-indigo-600 text-white shadow-md ring-2 ring-indigo-300 cursor-pointer'
+                  : 'bg-white border-slate-200 hover:border-indigo-400 text-slate-800 cursor-pointer'
+            }">
+            <div class="flex items-center gap-3">
+              <div class="${selected ? 'text-white' : matched ? 'text-emerald-600' : lvl.color.text} shrink-0">${lvl.svg}</div>
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider ${selected ? 'text-indigo-100' : 'text-slate-400'}">${lvl.badge}</div>
+                <div class="text-sm sm:text-base font-extrabold">${lvl.name}</div>
+              </div>
+            </div>
+            <span class="text-lg">${matched ? '✅' : selected ? '👉' : ''}</span>
+          </button>
+        `;
+      }).join('');
+
+      rightCol.innerHTML = state.matchRightOrder.map(lvl => {
+        const matched = state.matchMatchedIds.has(lvl.id);
+        const labelText = state.matchSubMode === 'focus' ? lvl.focus : lvl.example;
+        return `
+          <button type="button" data-match-right="${lvl.id}" ${matched ? 'disabled' : ''}
+            class="card-btn w-full rounded-xl p-3.5 text-left border-2 text-xs sm:text-sm font-semibold leading-snug min-h-[4.25rem] flex items-center justify-between gap-2 ${
+              matched
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-800 opacity-65 cursor-default'
+                : 'bg-white border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800 cursor-pointer'
+            }">
+            <span>${labelText}</span>
+            ${matched ? '<span class="text-base shrink-0">✅</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function handleMatchLeftClick(id) {
+      if (state.matchMatchedIds.has(id)) return;
+      state.matchSelectedLeft = id;
+      playTone('click');
+      const lvl = SOLO_LEVELS.find(l => l.id === id);
+      const toast = document.getElementById('matchFeedbackToast');
+      toast.textContent = `Terpilih: ${lvl.name} — sekarang klik pasangannya di kolom kanan!`;
+      toast.className = 'mt-4 min-h-[2.25rem] flex items-center justify-center text-xs sm:text-sm font-semibold text-indigo-700';
+      renderMatchBoard();
+    }
+
+    function handleMatchRightClick(id, btnEl) {
+      if (state.matchMatchedIds.has(id)) return;
+      const toast = document.getElementById('matchFeedbackToast');
+
+      if (!state.matchSelectedLeft) {
+        toast.textContent = 'Klik dulu salah satu Level SOLO di kolom kiri ya!';
+        toast.className = 'mt-4 min-h-[2.25rem] flex items-center justify-center text-xs sm:text-sm font-semibold text-amber-700';
+        playTone('wrong');
+        return;
+      }
+
+      if (state.matchSelectedLeft === id) {
+        state.matchMatchedIds.add(id);
+        state.matchSelectedLeft = null;
+        playTone('correct');
+        document.getElementById('matchSolvedDisplay').textContent = state.matchMatchedIds.size;
+
+        const lvl = SOLO_LEVELS.find(l => l.id === id);
+        toast.textContent = `✅ Cocok! ${lvl.name} berhasil dipasangkan.`;
+        toast.className = 'mt-4 min-h-[2.25rem] flex items-center justify-center text-xs sm:text-sm font-bold text-emerald-700';
+        renderMatchBoard();
+
+        if (state.matchMatchedIds.size === SOLO_LEVELS.length) {
+          stopMatchTimer();
+          playTone('win');
+          launchConfetti();
+          const winBanner = document.getElementById('matchWinBanner');
+          winBanner.classList.remove('hidden');
+          document.getElementById('matchWinStats').textContent =
+            `Selesai dalam ${formatTime(state.matchSeconds)} dengan ${state.matchMistakes} kali salah klik.`;
+          document.getElementById('matchSwitchSubBtn').textContent =
+            state.matchSubMode === 'focus' ? 'Lanjut: Cocokkan Contoh Bukti →' : 'Lanjut: Cocokkan Fokus Berpikir →';
+        }
+      } else {
+        state.matchMistakes += 1;
+        playTone('wrong');
+        if (btnEl) {
+          btnEl.classList.add('border-rose-500', 'bg-rose-50', 'animate-shake');
+          setTimeout(() => {
+            btnEl.classList.remove('border-rose-500', 'bg-rose-50', 'animate-shake');
+          }, 450);
+        }
+        toast.textContent = '❌ Belum pas! Coba perhatikan lagi kata kuncinya.';
+        toast.className = 'mt-4 min-h-[2.25rem] flex items-center justify-center text-xs sm:text-sm font-bold text-rose-600';
+      }
+    }
+
+    // === EVENT LISTENERS ===
+    function bindEvents() {
+      // Sound toggle
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+        document.getElementById('soundLabel').textContent = soundEnabled ? 'Suara ON' : 'Suara OFF';
+        if (soundEnabled) playTone('click');
+      });
+
+      // Nav tabs
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => setMode(btn.dataset.mode));
+      });
+
+      // Explore controls
+      document.getElementById('exploreStepGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-explore-idx]');
+        if (!btn) return;
+        state.exploreIdx = parseInt(btn.dataset.exploreIdx, 10);
+        playTone('click');
+        renderExplore();
+      });
+
+      document.getElementById('explorePrevBtn').addEventListener('click', () => {
+        if (state.exploreIdx > 0) {
+          state.exploreIdx -= 1;
+          playTone('click');
+          renderExplore();
+        }
+      });
+
+      document.getElementById('exploreNextBtn').addEventListener('click', () => {
+        if (state.exploreIdx < SOLO_LEVELS.length - 1) {
+          state.exploreIdx += 1;
+          playTone('click');
+          renderExplore();
+        }
+      });
+
+      document.getElementById('goToQuizFromExploreBtn').addEventListener('click', () => {
+        setMode('quiz');
+      });
+
+      // Quiz controls
+      document.getElementById('quizOptionsGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-quiz-choice]');
+        if (!btn || btn.disabled) return;
+        handleQuizAnswer(btn.dataset.quizChoice);
+      });
+
+      document.getElementById('quizNextBtn').addEventListener('click', () => {
+        playTone('click');
+        if (state.quizIdx < state.quizQuestions.length - 1) {
+          state.quizIdx += 1;
+          renderQuizQuestion();
+        } else {
+          showQuizResult();
+        }
+      });
+
+      document.getElementById('quizRestartSmallBtn').addEventListener('click', () => {
+        playTone('click');
+        startQuiz();
+      });
+
+      document.getElementById('quizPlayAgainBtn').addEventListener('click', () => {
+        playTone('click');
+        startQuiz();
+      });
+
+      document.getElementById('quizToMatchBtn').addEventListener('click', () => {
+        setMode('match');
+      });
+
+      // Match controls
+      document.getElementById('matchSubFocusBtn').addEventListener('click', () => {
+        playTone('click');
+        startMatch('focus');
+      });
+
+      document.getElementById('matchSubExampleBtn').addEventListener('click', () => {
+        playTone('click');
+        startMatch('example');
+      });
+
+      document.getElementById('matchResetBtn').addEventListener('click', () => {
+        playTone('click');
+        startMatch(state.matchSubMode);
+      });
+
+      document.getElementById('matchPlayAgainBtn').addEventListener('click', () => {
+        playTone('click');
+        startMatch(state.matchSubMode);
+      });
+
+      document.getElementById('matchSwitchSubBtn').addEventListener('click', () => {
+        playTone('click');
+        startMatch(state.matchSubMode === 'focus' ? 'example' : 'focus');
+      });
+
+      document.getElementById('matchLeftCol').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-match-left]');
+        if (!btn || btn.disabled) return;
+        handleMatchLeftClick(btn.dataset.matchLeft);
+      });
+
+      document.getElementById('matchRightCol').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-match-right]');
+        if (!btn || btn.disabled) return;
+        handleMatchRightClick(btn.dataset.matchRight, btn);
+      });
+    }
+
+    // === INIT ===
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('bestScoreDisplay').textContent = state.bestScore;
+      bindEvents();
+      setMode('explore');
+    });
+  </script>
+</body>
+</html>
